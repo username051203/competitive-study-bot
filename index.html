@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study Rival - Protocol Omega (Alicia Progress Display)</title>
+<style>
+/**
+ * ---------------------------------------------------------------------------
+ * SYSTEM THEME: OMEGA DATA TERMINAL
+ * ---------------------------------------------------------------------------
+ */
+:root {
+    --bg: #0b0d17;
+    --card: #15192d;
+    --ink: #d1d5ff;
+    --muted: #7e84ad;
+    --accent: #5c6cff;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --border: #242a4a;
+    --log-bg: #080a1a;
+    --glow: rgba(92, 108, 255, 0.4);
+}
+
+* { 
+    box-sizing: border-box; 
+    font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; 
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+}
+
+body { 
+    margin: 0; 
+    background: var(--bg); 
+    color: var(--ink); 
+    overflow-x: hidden; 
+    line-height: 1.5; 
+    position: relative;
+}
+
+/* * ---------------------------------------------------------------------------
+ * HEADER & HAMBURGER MENU
+ * ---------------------------------------------------------------------------
+ */
+header {
+    padding: 15px 25px;
+    background: #0f1225;
+    font-weight: 800;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.hamburger { 
+    font-size: 1.8rem; 
+    cursor: pointer; 
+    color: var(--accent); 
+    user-select: none;
+    z-index: 1001;
+    position: relative;
+}
+
+.hamburger:hover {
+    transform: scale(1.1);
+}
+
+/* * ---------------------------------------------------------------------------
+ * MOBILE HAMBURGER OVERLAY MENU
+ * ---------------------------------------------------------------------------
+ */
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(11, 13, 23, 0.95);
+    backdrop-filter: blur(10px);
+    z-index: 999;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.menu-overlay.show {
+    display: block;
+    opacity: 1;
+}
+
+.mobile-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: 300px;
+    height: 100%;
+    background: #0d1021;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    box-shadow: 15px 0 40px rgba(0,0,0,0.9);
+}
+
+.mobile-menu.show {
+    transform: translateX(0);
+}
+
+.menu-header {
+    padding: 25px 20px;
+    background: #151935;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close-menu {
+    background: var(--border);
+    color: var(--ink);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.close-menu:hover {
+    background: var(--bad);
+    color: white;
+    transform: rotate(90deg);
+}
+
+.menu-profile {
+    padding: 30px 20px;
+    background: #151935;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.pfp-wrap { text-align: center; }
+.pfp { 
+    width: 60px; 
+    height: 60px; 
+    border-radius: 50%; 
+    border: 2px solid var(--border); 
+    object-fit: cover; 
+    box-shadow: 0 0 15px var(--glow);
+}
+
+.vs-divider { 
+    font-size: 0.9rem; 
+    font-weight: 900; 
+    color: var(--bad); 
+    text-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+}
+
+.nav-list { padding: 20px; }
+.nav-item {
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: #1a1f3d;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+
+.nav-item:hover { 
+    background: var(--accent); 
+    color: white; 
+    transform: translateX(5px);
+    box-shadow: 0 0 10px var(--glow);
+}
+
+.nav-item:active {
+    transform: translateX(5px) scale(0.98);
+}
+
+/* * ---------------------------------------------------------------------------
+ * LAYOUT & CARDS
+ * ---------------------------------------------------------------------------
+ */
+.page { display: none; padding: 25px; max-width: 550px; margin: 0 auto; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.page.active { display: block; }
+
+.card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+/* * ---------------------------------------------------------------------------
+ * FORMS & INPUTS
+ * ---------------------------------------------------------------------------
+ */
+label { 
+    font-size: 0.7rem; 
+    color: var(--muted); 
+    margin-top: 18px; 
+    display: block; 
+    font-weight: 800; 
+    text-transform: uppercase; 
+    letter-spacing: 1px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--log-bg);
+    color: var(--ink);
+    margin-top: 8px;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus { 
+    border-color: var(--accent); 
+    box-shadow: 0 0 0 2px var(--glow);
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 25px;
+    cursor: pointer;
+    font-weight: 800;
+    color: white;
+    background: linear-gradient(135deg, var(--accent), #3d4dc7);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button.secondary {
+    background: linear-gradient(135deg, var(--border), #2a325a);
+}
+
+/* * ---------------------------------------------------------------------------
+ * DASHBOARD VISUALS - ALICIA PROGRESS DISPLAY
+ * ---------------------------------------------------------------------------
+ */
+.sim-clock { 
+    font-family: 'Courier New', monospace; 
+    color: var(--warn); 
+    font-size: 2.2rem; 
+    font-weight: 800; 
+    text-align: center;
+    text-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+}
+
+.rail { 
+    background: var(--log-bg); 
+    border-radius: 8px; 
+    height: 22px; 
+    margin-top: 12px; 
+    border: 1px solid var(--border); 
+    overflow: hidden; 
+    position: relative;
+}
+
+.fill { 
+    height: 100%; 
+    width: 0%; 
+    transition: width 0.6s cubic-bezier(0.17, 0.67, 0.83, 0.67); 
+}
+
+.stat-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 6px; 
+    font-size: 0.8rem; 
+    font-weight: 800; 
+}
+
+.avatar-mini { 
+    width: 36px; 
+    height: 36px; 
+    border-radius: 50%; 
+    border: 2px solid var(--border); 
+    margin-right: 12px; 
+    vertical-align: middle; 
+}
+
+.progress-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 0.7rem;
+}
+
+.chapter-counter {
+    background: var(--log-bg);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-weight: 900;
+    font-family: 'Courier New', monospace;
+}
+
+.log-terminal {
+    background: var(--log-bg);
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 0.7rem;
+    font-family: 'Courier New', monospace;
+    color: var(--good);
+    height: 120px;
+    overflow-y: auto;
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    line-height: 1.4;
+}
+
+/* * ---------------------------------------------------------------------------
+ * CHRONICLE & MATRIX
+ * ---------------------------------------------------------------------------
+ */
+.drill-btn { 
+    background: #1a1f3d; 
+    padding: 18px; 
+    border-radius: 12px; 
+    margin-bottom: 12px; 
+    border: 1px solid var(--border); 
+    display: flex; 
+    justify-content: space-between; 
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.drill-btn:hover { 
+    border-color: var(--accent); 
+    background: #1f264d; 
+    transform: translateY(-2px);
+}
+
+.drill-btn:active { transform: scale(0.98); }
+
+.tag { 
+    font-size: 0.65rem; 
+    padding: 3px 8px; 
+    border-radius: 4px; 
+    font-weight: 900; 
+    text-transform: uppercase; 
+    letter-spacing: 1px;
+}
+.tag-study { background: #166534; color: #4ade80; }
+.tag-rest { background: #7f1d1d; color: #f87171; }
+.tag-win { 
+    background: #14532d; 
+    color: #86efac; 
+    border: 1px solid #4ade80;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
+}
+.tag-loss { 
+    background: #7f1d1d; 
+    color: #fca5a5; 
+    border: 1px solid #f87171;
+    box-shadow: 0 0 8px rgba(248, 113, 113, 0.3);
+}
+
+/* * ---------------------------------------------------------------------------
+ * TOAST NOTIFICATIONS
+ * ---------------------------------------------------------------------------
+ */
+#toast-wrap { 
+    position: fixed; 
+    bottom: 30px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    z-index: 5000; 
+    width: 90%; 
+    max-width: 420px; 
+}
+
+.toast { 
+    background: var(--card); 
+    border-left: 5px solid var(--accent); 
+    padding: 18px; 
+    border-radius: 12px; 
+    display: flex; 
+    align-items: center; 
+    margin-top: 15px; 
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6); 
+    animation: slideIn 0.4s ease forwards;
+}
+
+@keyframes slideIn { 
+    from { transform: translateY(50px); opacity: 0; } 
+    to { transform: translateY(0); opacity: 1; } 
+}
+
+/* * ---------------------------------------------------------------------------
+ * END OF DAY REPORT CARD
+ * ---------------------------------------------------------------------------
+ */
+.day-report-card {
+    border: 2px solid var(--accent);
+    background: linear-gradient(135deg, #15192d, #0f1225);
+    animation: pulseGlow 2s ease-in-out;
+    position: relative;
+    margin-bottom: 25px;
+}
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 10px var(--glow); }
+    50% { box-shadow: 0 0 25px var(--glow); }
+}
+
+.close-report {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: var(--border);
+    color: var(--ink);
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.close-report:hover {
+    background: var(--bad);
+    color: white;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.report-stat {
+    text-align: center;
+    padding: 15px;
+    background: var(--log-bg);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.report-value {
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin: 5px 0;
+}
+
+.report-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.report-result {
+    text-align: center;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+}
+
+.report-details {
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.detail-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+}
+
+.detail-value {
+    font-weight: 900;
+    font-size: 0.9rem;
+}
+
+/* * ---------------------------------------------------------------------------
+ * TABLES
+ * ---------------------------------------------------------------------------
+ */
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 15px; 
+}
+th { 
+    text-align: left; 
+    font-size: 0.65rem; 
+    color: var(--muted); 
+    text-transform: uppercase; 
+    padding: 10px; 
+    border-bottom: 1px solid var(--border); 
+}
+td { 
+    padding: 12px 10px; 
+    font-size: 0.85rem; 
+    border-bottom: 1px solid var(--border); 
+}
+
+/* * ---------------------------------------------------------------------------
+ * RESPONSIVE DESIGN
+ * ---------------------------------------------------------------------------
+ */
+@media (max-width: 480px) {
+    .page { padding: 15px; }
+    .card { padding: 18px; }
+    .sim-clock { font-size: 1.8rem; }
+    .report-grid { grid-template-columns: 1fr; gap: 15px; }
+    .report-value { font-size: 1.5rem; }
+    header { padding: 12px 15px; font-size: 0.8rem; }
+    .mobile-menu { max-width: 280px; }
+    .menu-profile { padding: 20px; }
+    .pfp { width: 50px; height: 50px; }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <div class="hamburger" onclick="toggleMobileMenu()">☰</div>
+    <div id="protocolTitle">OMEGA PROTOCOL : CORE</div>
+    <div style="width:30px"></div>
+</header>
+
+<!-- ===========================================================================
+     MOBILE HAMBURGER MENU OVERLAY
+     =========================================================================== -->
+<div class="menu-overlay" id="menuOverlay" onclick="closeMobileMenu()"></div>
+
+<div class="mobile-menu" id="mobileMenu">
+    <div class="menu-header">
+        <div style="font-size:0.9rem; font-weight:900; color:var(--accent); letter-spacing:2px">NAVIGATION</div>
+        <button class="close-menu" onclick="closeMobileMenu()">×</button>
+    </div>
+    
+    <div class="menu-profile">
+        <div class="pfp-wrap">
+            <img src="https://i.postimg.cc/T1Cg0SXT/20260203-002328.jpg" class="pfp">
+            <div style="font-size:0.6rem; margin-top:6px; color:var(--muted); font-weight:900">YOU</div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="pfp-wrap">
+            <img id="sideAliciaPfp" src="https://i.postimg.cc/rmNH98ZT/20260203_000252.jpg" class="pfp">
+            <div style="font-size:0.6rem; margin-top:6px; color:var(--muted); font-weight:900">ALICIA</div>
+        </div>
+    </div>
+    
+    <div class="nav-list">
+        <div class="nav-item" onclick="show('dash'); closeMobileMenu();">📊 Terminal Dashboard</div>
+        <div class="nav-item" onclick="show('log'); closeMobileMenu();">✍️ Log Session</div>
+        <div class="nav-item" onclick="show('mastery'); closeMobileMenu();">🧬 Mastery Matrix</div>
+        <div class="nav-item" onclick="show('archive'); closeMobileMenu();">📂 Chronicle Archive</div>
+        <div class="nav-item" onclick="show('strat'); closeMobileMenu();">♟️ Strategic Plan</div>
+        <div class="nav-item" onclick="show('sync'); closeMobileMenu();" style="background:#222a4d; margin-top:15px">💾 Kernel Sync</div>
+        <div class="nav-item" onclick="resetAll(); closeMobileMenu();" style="background:#451a1a; margin-top:10px; color:#ffbaba">⚠️ Purge All Data</div>
+    </div>
+</div>
+
+<!-- ===========================================================================
+     MAIN CONTENT PAGES
+     =========================================================================== -->
+<div id="dash" class="page active">
+    <!-- END OF DAY REPORT CARD -->
+    <div id="dayReportCard" class="card day-report-card" style="display: none;">
+        <button class="close-report" onclick="closeDayReport()">×</button>
+        <h2 style="margin-top:0; color:var(--accent); text-align:center; text-transform:uppercase; letter-spacing:2px">📊 END OF DAY REPORT</h2>
+        <div id="reportDate" style="text-align:center; color:var(--muted); font-size:0.8rem; margin-bottom:20px; font-weight:700"></div>
+        
+        <div class="report-grid">
+            <div class="report-stat">
+                <div class="report-label">YOUR PROGRESS</div>
+                <div id="reportUserCh" class="report-value" style="color:var(--good)">0.00</div>
+                <div class="report-label">Chapters</div>
+            </div>
+            <div class="report-stat">
+                <div class="report-label">ALICIA'S PROGRESS</div>
+                <div id="reportAliciaCh" class="report-value" style="color:var(--accent)">0.00</div>
+                <div class="report-label">Chapters</div>
+            </div>
+        </div>
+        
+        <div id="reportResult" class="report-result"></div>
+        
+        <div class="report-details">
+            <div class="detail-row">
+                <span class="detail-label">Daily Goal Target</span>
+                <span id="reportGoal" class="detail-value" style="color:var(--warn)">10 CH</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Time Advantage</span>
+                <span id="reportTimeDiff" class="detail-value">+0.0 hrs</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Efficiency Ratio</span>
+                <span id="reportEfficiency" class="detail-value">1.0x</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Chapter Gap</span>
+                <span id="reportGap" class="detail-value">+0.00 CH</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; font-size: 0.7rem; color: var(--muted); text-align: center; font-style: italic; border-top: 1px solid var(--border); padding-top: 15px;">
+            Report generated at 03:30 • Next cycle has begun
+        </div>
+    </div>
+
+    <!-- REGULAR DASHBOARD -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+            <div>
+                <div class="sim-clock" id="mainClock">03:30</div>
+                <div id="aStatus" style="font-size:0.65rem; color:var(--muted); font-weight:900; text-transform:uppercase">System Standby</div>
+            </div>
+            <div id="intensityBadge" style="background:var(--border); padding:8px 15px; border-radius:8px; font-weight:900; font-size:0.7rem; color:var(--accent)">MODE: IDLE</div>
+        </div>
+        <div class="rail">
+            <div id="loadBar" class="fill" style="background:var(--accent); opacity:0.4"></div>
+        </div>
+        <div id="leadText" style="text-align:center; margin-top:18px; font-size:0.9rem; font-weight:900; letter-spacing:1px">WAITING FOR ENGINE...</div>
+        <div id="totalDeficit" style="text-align:center; margin-top:10px; font-size:0.6rem; color:var(--muted); font-weight:800; border-top:1px solid var(--border); padding-top:10px">OVERALL KERNEL DEFICIT: 0.00 CH</div>
+    </div>
+
+    <div class="card">
+        <!-- USER PROGRESS WITH DETAILED COUNTER -->
+        <div class="stat-header">
+            <div><img src="https://i.postimg.cc/T1Cg0SXT/20260203-002328.jpg" class="avatar-mini">YOU</div>
+            <span id="pNum" style="color:var(--good)">0.00 / 0.00</span>
+        </div>
+        <div class="rail"><div id="pBar" class="fill" style="background:var(--good)"></div></div>
+        <div class="progress-detail">
+            <span style="color:var(--muted); font-size:0.65rem">Today's Chapters:</span>
+            <span id="userChapters" class="chapter-counter" style="color:var(--good)">0.00 CH</span>
+        </div>
+
+        <!-- ALICIA PROGRESS WITH DETAILED COUNTER -->
+        <div class="stat-header" style="margin-top:25px">
+            <div><img id="aFace" src="https://i.postimg.cc/rmNH98ZT/20260203_000252.jpg" class="avatar-mini">ALICIA</div>
+            <span id="aNum" style="color:var(--accent)">0.00 / 0.00</span>
+        </div>
+        <div class="rail"><div id="aBar" class="fill" style="background:var(--accent)"></div></div>
+        <div class="progress-detail">
+            <span style="color:var(--muted); font-size:0.65rem">Today's Chapters:</span>
+            <span id="aliciaChapters" class="chapter-counter" style="color:var(--accent)">0.00 CH</span>
+        </div>
+        
+        <!-- ALICIA DAILY TOTALS (NEW FEATURE) -->
+        <div style="display: flex; justify-content: space-between; margin-top: 20px; padding: 15px; background: var(--log-bg); border-radius: 10px; border: 1px solid var(--border);">
+            <div style="text-align: center; flex: 1;">
+                <div style="font-size: 0.65rem; color: var(--muted); margin-bottom: 5px;">ALICIA TODAY</div>
+                <div id="aliciaTodayTotal" style="font-size: 1.3rem; font-weight: 900; color: var(--accent)">0.00</div>
+                <div style="font-size: 0.6rem; color: var(--muted);">Chapters</div>
+            </div>
+            <div style="width: 1px; background: var(--border); margin: 0 10px;"></div>
+            <div style="text-align: center; flex: 1;">
+                <div style="font-size: 0.65rem; color: var(--muted); margin-bottom: 5px;">ALICIA RATE</div>
+                <div id="aliciaRate" style="font-size: 1.3rem; font-weight: 900; color: var(--warn)">0.20</div>
+                <div style="font-size: 0.6rem; color: var(--muted);">CH/HR</div>
+            </div>
+            <div style="width: 1px; background: var(--border); margin: 0 10px;"></div>
+            <div style="text-align: center; flex: 1;">
+                <div style="font-size: 0.65rem; color: var(--muted); margin-bottom: 5px;">TIME ACTIVE</div>
+                <div id="aliciaActiveTime" style="font-size: 1.3rem; font-weight: 900; color: var(--good)">0.0</div>
+                <div style="font-size: 0.6rem; color: var(--muted);">Hours</div>
+            </div>
+        </div>
+        
+        <div id="heatAlert" style="color:var(--bad); text-align:right; font-size:0.65rem; font-weight:900; margin-top:10px; opacity:0; text-transform:uppercase">🔥 Alicia: Elastic Overdrive (+15%)</div>
+        
+        <div class="log-terminal" id="sysLog"></div>
+    </div>
+</div>
+
+<!-- OTHER PAGES (UNCHANGED) -->
+<div id="log" class="page">
+    <div class="card">
+        <h2 style="margin-top:0; font-size:1.1rem; text-transform:uppercase">Commit Session</h2>
+        <label>Subject Focus</label>
+        <select id="inSub">
+            <option>Physics</option><option>Chemistry</option><option>Mathematics</option><option>Biology</option><option>Other</option>
+        </select>
+        <div style="display:flex; gap:15px">
+            <div style="flex:1"><label>Start Time</label><input id="inStart" type="time"></div>
+            <div style="flex:1"><label>End Time</label><input id="inEnd" type="time"></div>
+        </div>
+        <label>Time Invested (Hours)</label>
+        <input id="inHr" type="number" step="0.1" value="1.0">
+        <label>Chapters Accomplished</label>
+        <input id="inCh" type="number" step="0.1" value="0.5">
+        <button onclick="commitData()">Register to Kernel</button>
+    </div>
+</div>
+
+<div id="mastery" class="page"><div id="matrixOutput"></div></div>
+
+<div id="archive" class="page">
+    <h3 style="text-transform:uppercase; font-size:0.8rem; color:var(--muted); margin-bottom:20px">Temporal Records</h3>
+    <div id="chronicleBox"></div>
+</div>
+
+<div id="drill" class="page">
+    <button onclick="show('archive')" style="width:auto; padding:10px 20px; margin-bottom:20px; background:var(--border); color:white; border:none; cursor:pointer">← Return to Chronicle</button>
+    <div id="drillDate" style="font-weight:900; font-size:1.2rem; margin-bottom:20px; color:var(--accent); letter-spacing:1px"></div>
+    <div class="card">
+        <label>You Execution Log</label>
+        <div id="drillP" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+        <label>Alicia Logic Path</label>
+        <div id="drillA" style="font-size:0.75rem; margin-top:10px"></div>
+    </div>
+</div>
+
+<div id="strat" class="page">
+    <div class="card">
+        <h3 style="margin-top:0; font-size:1rem; text-transform:uppercase">Engine Configuration</h3>
+        <label>Active Subject</label>
+        <select id="stSub"><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
+        <label>Chapter Goal (Daily)</label>
+        <input id="stGoal" type="number" value="10">
+        <label>Alicia Baseline Pace (Hrs/Ch)</label>
+        <input id="stPace" type="number" step="0.1" value="5.0">
+        <label>Simulation Speed</label>
+        <input id="stSpeed" type="number" value="60">
+        <button onclick="startRivalry()">Engage Rivalry Engine</button>
+    </div>
+    <div class="card">
+        <h3 style="margin-top:0; font-size:1rem; text-transform:uppercase">Alicia Biological Constraints</h3>
+        <label>Rest Cycles (Sleep)</label><input id="rtSleep" type="text" value="23:00-06:30">
+        <label>Fueling (Meals)</label><input id="rtMeal" type="text" value="08:30, 13:00, 20:00">
+        <label>Buffer Time (Personal)</label><input id="rtPers" type="text" value="17:00-18:30">
+        <button onclick="saveRoutine()">Overwrite Parameters</button>
+    </div>
+</div>
+
+<div id="sync" class="page">
+    <div class="card">
+        <h3 style="margin-top:0; font-size:1rem; text-transform:uppercase">Kernel Sync</h3>
+        <textarea id="syncField" style="height:150px; font-family:monospace; font-size:0.7rem" placeholder="Awaiting Input..."></textarea>
+        <div style="display:flex; gap:15px; margin-top:10px">
+            <button onclick="expB64()" style="background:var(--border)">Export Hash</button>
+            <button onclick="impB64()">Import Hash</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+/**
+ * ===========================================================================
+ * MOBILE MENU FUNCTIONS
+ * ===========================================================================
+ */
+function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('menuOverlay');
+    menu.classList.toggle('show');
+    overlay.classList.toggle('show');
+    document.body.style.overflow = menu.classList.contains('show') ? 'hidden' : 'auto';
+}
+
+function closeMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('menuOverlay');
+    menu.classList.remove('show');
+    overlay.classList.remove('show');
+    document.body.style.overflow = 'auto';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMobileMenu();
+});
+
+/**
+ * ===========================================================================
+ * GLOBAL CONFIGURATION & ASSETS
+ * ===========================================================================
+ */
+const ANCHOR_HOUR = 3.5;
+const ASSETS = {
+    p: "https://i.postimg.cc/T1Cg0SXT/20260203-002328.jpg",
+    a: "https://i.postimg.cc/rmNH98ZT/20260203_000252.jpg",
+    aWin: "https://i.postimg.cc/TwJscRN6/20260203_000234.jpg",
+    aLoss: "https://i.postimg.cc/Y9zPxpnV/20260203_000212.jpg"
+};
+
+/**
+ * ===========================================================================
+ * STATE INITIALIZATION WITH ALICIA TRACKING
+ * ===========================================================================
+ */
+let state = JSON.parse(localStorage.getItem('SR_Omega_v1')) || {
+    u: { Physics: { ch: 0, h: 0 }, Chemistry: { ch: 0, h: 0 }, Mathematics: { ch: 0, h: 0 } },
+    logs: [],
+    aLogs: [],  // NEW: Alicia's study session logs
+    history: {}, 
+    rival: { s: 'Physics', g: 10, cur: 0, rate: 0.2 },
+    engine: { start: Date.now(), spd: 60, uBase: 0, lastResetDay: "" },
+    rt: { slp: [{s:23, e:6.5}], ml: [8.5, 13, 20], bf: [{s:17, e:18.5}] },
+    tick: Date.now(),
+    lastDayReport: "",
+    aliciaStats: {
+        dailyTotal: 0,
+        activeHours: 0,
+        efficiency: 0
+    },
+    _lastAliciaActive: { active: false, start: null, startTime: null }
+};
+
+function save() { localStorage.setItem('SR_Omega_v1', JSON.stringify(state)); }
+
+/**
+ * ===========================================================================
+ * TIME ENGINE UTILITIES
+ * ===========================================================================
+ */
+function getStudyDay(timestamp) {
+    let d = new Date(timestamp);
+    d.setMinutes(d.getMinutes() - (ANCHOR_HOUR * 60));
+    return d.toDateString();
+}
+
+function t2d(s) {
+    if(!s || !s.includes(':')) return parseFloat(s) || 0;
+    const [h, m] = s.split(':').map(Number);
+    return h + (m/60);
+}
+
+function d2t(d) {
+    const h = Math.floor(d % 24);
+    const m = Math.round((d % 1) * 60);
+    return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
+}
+
+function parseRange(v) {
+    return v.split(',').map(x => {
+        const p = x.trim().split('-');
+        return p.length === 2 ? { s: t2d(p[0]), e: t2d(p[1]) } : null;
+    }).filter(v => v);
+}
+
+/**
+ * ===========================================================================
+ * PAGE NAVIGATION
+ * ===========================================================================
+ */
+function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    
+    if (id === 'mastery') renderMatrix();
+    if (id === 'archive') renderYears();
+    
+    window.scrollTo(0,0);
+}
+
+/**
+ * ===========================================================================
+ * NOTIFICATION SYSTEM
+ * ===========================================================================
+ */
+function notify(sender, icon, message) {
+    const wrap = document.getElementById('toast-wrap');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `
+        <img src="${icon}" style="width:50px; height:50px; border-radius:50%; margin-right:15px; border:2px solid var(--border)">
+        <div>
+            <div style="font-size:0.65rem; color:var(--accent); font-weight:900; text-transform:uppercase">${sender}</div>
+            <div style="font-size:0.85rem; font-weight:600; color:var(--ink)">${message}</div>
+        </div>`;
+    wrap.appendChild(t);
+    setTimeout(() => { 
+        t.style.opacity = '0'; 
+        setTimeout(() => t.remove(), 500); 
+    }, 5000);
+}
+
+function logSys(msg) {
+    const l = document.getElementById('sysLog');
+    const e = document.createElement('div');
+    e.textContent = `[${new Date().toLocaleTimeString()}] >> ${msg}`;
+    l.prepend(e);
+    if (l.children.length > 10) l.removeChild(l.lastChild);
+}
+
+/**
+ * ===========================================================================
+ * END OF DAY REPORT SYSTEM
+ * ===========================================================================
+ */
+function showDayReport(uProgress, aProgress, diff, dayStr) {
+    const reportCard = document.getElementById('dayReportCard');
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const displayDate = yesterday.toDateString();
+    
+    document.getElementById('reportDate').textContent = displayDate;
+    document.getElementById('reportUserCh').textContent = uProgress.toFixed(2);
+    document.getElementById('reportAliciaCh').textContent = aProgress.toFixed(2);
+    document.getElementById('reportGoal').textContent = state.rival.g + ' CH';
+    document.getElementById('reportGap').textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2) + ' CH';
+    document.getElementById('reportGap').style.color = diff >= 0 ? 'var(--good)' : 'var(--bad)';
+    
+    const userHours = state.u[state.rival.s]?.h || 0;
+    const aliciaHours = aProgress / state.rival.rate;
+    const timeDiff = userHours - aliciaHours;
+    document.getElementById('reportTimeDiff').textContent = (timeDiff >= 0 ? '+' : '') + timeDiff.toFixed(1) + ' hrs';
+    document.getElementById('reportTimeDiff').style.color = timeDiff >= 0 ? 'var(--good)' : 'var(--bad)';
+    
+    const userEfficiency = uProgress / Math.max(userHours, 0.1);
+    const aliciaEfficiency = aProgress / Math.max(aliciaHours, 0.1);
+    const efficiencyRatio = userEfficiency / Math.max(aliciaEfficiency, 0.1);
+    document.getElementById('reportEfficiency').textContent = efficiencyRatio.toFixed(1) + 'x';
+    document.getElementById('reportEfficiency').style.color = efficiencyRatio >= 1 ? 'var(--good)' : 'var(--bad)';
+    
+    const resultDiv = document.getElementById('reportResult');
+    if (diff > 0) {
+        resultDiv.textContent = '🎯 DAY CLEARED - VICTORY ACHIEVED';
+        resultDiv.style.background = 'linear-gradient(135deg, #14532d, #166534)';
+        resultDiv.style.color = '#86efac';
+        resultDiv.style.border = '2px solid #4ade80';
+        notify('SYSTEM', ASSETS.p, `Day cleared! You finished ahead by ${diff.toFixed(2)} chapters.`);
+    } else if (diff < 0) {
+        resultDiv.textContent = '⚠️ KERNEL DEFICIT - DEFEAT ACCEPTED';
+        resultDiv.style.background = 'linear-gradient(135deg, #7f1d1d, #991b1b)';
+        resultDiv.style.color = '#fca5a5';
+        resultDiv.style.border = '2px solid #f87171';
+        notify('ALICIA', ASSETS.aWin, `Another day, another victory. Try harder tomorrow.`);
+    } else {
+        resultDiv.textContent = '⚖️ PERFECT TIE - STANDOFF';
+        resultDiv.style.background = 'linear-gradient(135deg, #1e3a8a, #1e40af)';
+        resultDiv.style.color = '#93c5fd';
+        resultDiv.style.border = '2px solid #5c6cff';
+        notify('SYSTEM', ASSETS.p, `Incredible balance! Perfect tie achieved.`);
+    }
+    
+    reportCard.style.display = 'block';
+    state.lastDayReport = dayStr;
+    save();
+    
+    setTimeout(() => {
+        if (reportCard.style.display !== 'none') {
+            reportCard.style.opacity = '0.5';
+        }
+    }, 25000);
+}
+
+function closeDayReport() {
+    const reportCard = document.getElementById('dayReportCard');
+    reportCard.style.opacity = '1';
+    reportCard.style.display = 'none';
+}
+
+/**
+ * ===========================================================================
+ * PRIMARY SIMULATION ENGINE WITH ALICIA PROGRESS DISPLAY
+ * ===========================================================================
+ */
+function update() {
+    if(!state.rival || !state.engine.start) return;
+    
+    const now = Date.now();
+    const simMs = state.engine.start + (now - state.engine.start) * state.engine.spd;
+    const simD = new Date(simMs);
+    const decH = simD.getHours() + (simD.getMinutes()/60);
+    const dt = now - state.tick;
+    const simHrs = (dt * state.engine.spd) / 3600000;
+    
+    // Track Alicia's last activity for session logging
+    if (!state._lastAliciaActive) state._lastAliciaActive = { active: false, start: null, startTime: null };
+    
+    let active = true;
+    state.rt.slp.concat(state.rt.bf).forEach(r => {
+        if (r.e < r.s) { if(decH >= r.s || decH < r.e) active = false; }
+        else { if(decH >= r.s && decH < r.e) active = false; }
+    });
+    state.rt.ml.forEach(m => { if(decH >= m && decH < m + 0.75) active = false; });
+    
+    // Detect Alicia session changes
+    const currentDayStr = getStudyDay(simMs);
+    if (state._lastAliciaActive.active !== active) {
+        // Session ended
+        if (state._lastAliciaActive.active && state._lastAliciaActive.start) {
+            const sessionHours = (simHrs / 2); // Approximate session length
+            if (sessionHours > 0.05) { // Only log sessions > 3 minutes
+                const sessionCh = sessionHours * state.rival.rate;
+                state.aLogs.unshift({
+                    s: state.rival.s,
+                    h: sessionHours,
+                    c: sessionCh,
+                    start: d2t(state._lastAliciaActive.startTime || decH - sessionHours),
+                    end: d2t(decH),
+                    date: new Date(simMs - (sessionHours * 3600000)).toISOString()
+                });
+                logSys(`ALICIA: Completed ${sessionCh.toFixed(2)} chapters in ${sessionHours.toFixed(2)}h session.`);
+            }
+        }
+        
+        // Update tracking
+        state._lastAliciaActive = { 
+            active: active, 
+            start: active ? decH : null,
+            startTime: active ? decH : null
+        };
+    }
+    
+    state.tick = now;
+
+    if (!state.history) state.history = {};
+
+    const uProgress = (state.u[state.rival.s]?.ch || 0) - state.engine.uBase;
+    const aProgress = state.rival.cur;
+    const diff = uProgress - aProgress;
+
+    const simHours = simD.getHours() + (simD.getMinutes()/60);
+    const isAnchorTime = Math.abs(simHours - ANCHOR_HOUR) < 0.1;
+    
+    if (isAnchorTime && state.engine.lastResetDay && state.lastDayReport !== currentDayStr) {
+        const yesterday = new Date(simMs);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = getStudyDay(yesterday.getTime());
+        
+        if (state.history[yesterdayStr] && state.lastDayReport !== yesterdayStr) {
+            const hist = state.history[yesterdayStr];
+            showDayReport(
+                (state.u[state.rival.s]?.ch || 0) - state.engine.uBase + hist.diff, 
+                state.rival.cur - hist.diff, 
+                hist.diff, 
+                yesterdayStr
+            );
+            state.lastDayReport = currentDayStr;
+            save();
+        }
+    }
+
+    // FIXED DAY RESET LOGIC - Alicia resets to 0 each day
+    if (state.engine.lastResetDay !== currentDayStr) {
+        if (state.engine.lastResetDay !== "") {
+            const yesterdayDiff = uProgress - aProgress;
+            state.history[state.engine.lastResetDay] = { 
+                win: yesterdayDiff >= 0, 
+                diff: yesterdayDiff 
+            };
+            logSys(`DAY ARCHIVED: ${state.engine.lastResetDay} - ${yesterdayDiff >= 0 ? 'WIN' : 'LOSS'} (${yesterdayDiff.toFixed(2)} CH)`);
+            
+            // Reset Alicia stats for new day
+            state.aliciaStats.dailyTotal = 0;
+            state.aliciaStats.activeHours = 0;
+        }
+        
+        state.engine.lastResetDay = currentDayStr;
+        state.rival.cur = 0;  // CRITICAL FIX: Reset Alicia to 0 each day
+        state.engine.uBase = state.u[state.rival.s]?.ch || 0;
+        logSys(`CYCLE SHIFT: Entering ${currentDayStr}. ALICIA RESET TO 0.`);
+        save();
+    }
+
+    document.getElementById('mainClock').textContent = simD.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12:false});
+    
+    if(active && state.rival.cur < state.rival.g) {
+        const gap = uProgress - aProgress;
+        const boost = gap > 0 ? Math.min(1.30, 1 + (gap * 0.12)) : 1.0;
+        document.getElementById('heatAlert').style.opacity = gap > 0 ? '1' : '0';
+        const progressThisUpdate = simHrs * state.rival.rate * boost;
+        state.rival.cur += progressThisUpdate;
+        
+        // Track Alicia's activity
+        state.aliciaStats.dailyTotal = state.rival.cur;
+        state.aliciaStats.activeHours += simHrs;
+    }
+
+    const faceEl = document.getElementById('aFace');
+    if (uProgress > aProgress) faceEl.src = ASSETS.aLoss;
+    else if (aProgress > uProgress + 0.5) faceEl.src = ASSETS.aWin;
+    else faceEl.src = ASSETS.a;
+    
+    // Update progress bars
+    document.getElementById('pBar').style.width = Math.min((uProgress/state.rival.g)*100, 100) + '%';
+    document.getElementById('aBar').style.width = Math.min((aProgress/state.rival.g)*100, 100) + '%';
+    
+    // Update numbers with detailed display
+    document.getElementById('pNum').textContent = `${uProgress.toFixed(2)} / ${state.rival.g} CH`;
+    document.getElementById('aNum').textContent = `${aProgress.toFixed(2)} / ${state.rival.g} CH`;
+    
+    // Update detailed chapter counters
+    document.getElementById('userChapters').textContent = `${uProgress.toFixed(2)} CH`;
+    document.getElementById('aliciaChapters').textContent = `${aProgress.toFixed(2)} CH`;
+    
+    // Update Alicia stats display
+    document.getElementById('aliciaTodayTotal').textContent = aProgress.toFixed(2);
+    document.getElementById('aliciaRate').textContent = state.rival.rate.toFixed(2);
+    document.getElementById('aliciaActiveTime').textContent = state.aliciaStats.activeHours.toFixed(1);
+    
+    const lead = document.getElementById('leadText');
+    lead.textContent = diff > 0 ? `LEAD: +${diff.toFixed(2)} CH` : `DEFICIT: ${diff.toFixed(2)} CH`;
+    lead.style.color = diff > 0 ? "var(--good)" : "var(--bad)";
+    
+    let historySum = 0;
+    for(let d in state.history) historySum += state.history[d].diff;
+    const totalDeficit = historySum + diff;
+    
+    const defBox = document.getElementById('totalDeficit');
+    defBox.textContent = `OVERALL KERNEL DEFICIT: ${totalDeficit.toFixed(2)} CH`;
+    defBox.style.color = totalDeficit >= 0 ? "var(--good)" : "var(--bad)";
+
+    const stat = document.getElementById('intensityBadge');
+    stat.textContent = `ALICIA: ${active ? "ACTIVE" : "RESTING"}`;
+    stat.style.color = active ? "var(--good)" : "var(--warn)";
+    document.getElementById('loadBar').style.width = active ? "100%" : "0%";
+}
+
+/**
+ * ===========================================================================
+ * DATA COMMITMENT
+ * ===========================================================================
+ */
+function commitData() {
+    const s = document.getElementById('inSub').value;
+    const h = parseFloat(document.getElementById('inHr').value) || 0;
+    const c = parseFloat(document.getElementById('inCh').value) || 0;
+    const tS = document.getElementById('inStart').value;
+    const tE = document.getElementById('inEnd').value;
+    
+    if(!state.u[s]) state.u[s] = { ch: 0, h: 0 };
+    state.u[s].ch += c; 
+    state.u[s].h += h;
+    state.logs.unshift({ s, h, c, tS, tE, date: new Date().toISOString() });
+    
+    if(state.rival && s === state.rival.s) {
+        const uCurrent = state.u[s].ch - state.engine.uBase;
+        const ahead = uCurrent > state.rival.cur;
+        notify('ALICIA', ahead ? ASSETS.aLoss : ASSETS.aWin, ahead ? "That speed... it's interesting. Try to keep it." : "Are you done already? I'm just starting.");
+        logSys(`DATA COMMIT: User registered +${c} Chapters in ${s}.`);
+    }
+    save(); 
+    show('dash');
+}
+
+/**
+ * ===========================================================================
+ * ANALYTICS RENDERING - WITH REAL ALICIA DATA
+ * ===========================================================================
+ */
+function renderMatrix() {
+    const box = document.getElementById('matrixOutput');
+    
+    // Calculate REAL Alicia data from aLogs
+    let aliciaSubjects = {};
+    let aliciaTotalChapters = 0;
+    let aliciaTotalHours = 0;
+    
+    // Process Alicia's logs
+    state.aLogs.forEach(log => {
+        if (!aliciaSubjects[log.s]) {
+            aliciaSubjects[log.s] = { ch: 0, h: 0 };
+        }
+        aliciaSubjects[log.s].ch += log.c;
+        aliciaSubjects[log.s].h += log.h;
+        aliciaTotalChapters += log.c;
+        aliciaTotalHours += log.h;
+    });
+    
+    // Add today's progress if active rivalry
+    if (state.rival && state.rival.cur > 0) {
+        const subject = state.rival.s;
+        if (!aliciaSubjects[subject]) {
+            aliciaSubjects[subject] = { ch: 0, h: 0 };
+        }
+        aliciaSubjects[subject].ch += state.rival.cur;
+        aliciaSubjects[subject].h += state.aliciaStats.activeHours;
+        aliciaTotalChapters += state.rival.cur;
+        aliciaTotalHours += state.aliciaStats.activeHours;
+    }
+    
+    let html = `<div class="card">
+        <h3 style="margin-top:0; font-size:1.1rem; text-transform:uppercase; color:var(--good)">Your Intelligence Matrix</h3>
+        <table>
+            <tr><th>Subject</th><th>Hrs</th><th>Ch</th><th>Efficiency</th></tr>`;
+    
+    for(const s in state.u) {
+        const sub = state.u[s];
+        const eff = sub.h > 0 ? (sub.ch / sub.h).toFixed(2) : "0.00";
+        html += `<tr>
+            <td style="font-weight:900; color:var(--accent)">${s}</td>
+            <td>${sub.h.toFixed(1)}</td>
+            <td>${sub.ch.toFixed(1)}</td>
+            <td style="color:var(--good)">${eff} ch/h</td>
+        </tr>`;
+    }
+    
+    html += `</table>
+    </div>
+    
+    <div class="card">
+        <h3 style="margin-top:0; font-size:1.1rem; text-transform:uppercase; color:var(--accent)">Alicia Intelligence Matrix (REAL DATA)</h3>
+        <table>
+            <tr><th>Subject</th><th>Hrs</th><th>Ch</th><th>Efficiency</th><th>vs You</th></tr>`;
+    
+    for(const s in state.u) {
+        const userCh = state.u[s]?.ch || 0;
+        const userH = state.u[s]?.h || 0;
+        const aliciaCh = aliciaSubjects[s]?.ch || 0;
+        const aliciaH = aliciaSubjects[s]?.h || 0;
+        const aliciaEff = aliciaH > 0 ? (aliciaCh / aliciaH).toFixed(2) : "0.00";
+        const diff = aliciaCh - userCh;
+        const diffColor = diff >= 0 ? "var(--bad)" : "var(--good)";
+        const diffSign = diff >= 0 ? "+" : "";
+        
+        html += `<tr>
+            <td style="font-weight:900; color:var(--accent)">${s}</td>
+            <td>${aliciaH.toFixed(1)}</td>
+            <td>${aliciaCh.toFixed(1)}</td>
+            <td style="color:${aliciaCh > 0 ? 'var(--warn)' : 'var(--muted)'}">${aliciaEff} ch/h</td>
+            <td style="color:${diffColor}; font-weight:900">${diffSign}${diff.toFixed(1)}</td>
+        </tr>`;
+    }
+    
+    html += `</table>
+        <div style="font-size:0.65rem; color:var(--muted); margin-top:10px; font-style:italic;">
+            Based on ${state.aLogs.length} recorded study sessions
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3 style="margin-top:0; font-size:1.1rem; text-transform:uppercase">Dual Mastery Comparison</h3>`;
+    
+    // Operator vs Alicia Mastery Bars
+    for(const s in state.u) {
+        const userCh = state.u[s]?.ch || 0;
+        const aliciaCh = aliciaSubjects[s]?.ch || 0;
+        const userMastery = Math.min((userCh / 30) * 100, 100);
+        const aliciaMastery = Math.min((aliciaCh / 30) * 100, 100);
+        
+        html += `<div style="margin-bottom:25px">
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:800; text-transform:uppercase; margin-bottom:8px">
+                <span style="color:var(--good)">${s} (YOU)</span>
+                <span style="color:var(--good)">${userMastery.toFixed(1)}%</span>
+            </div>
+            <div class="rail" style="height:10px; margin-bottom:15px">
+                <div class="fill" style="width:${userMastery}%; background:var(--good)"></div>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:800; text-transform:uppercase; margin-bottom:8px">
+                <span style="color:var(--accent)">${s} (ALICIA)</span>
+                <span style="color:var(--accent)">${aliciaMastery.toFixed(1)}%</span>
+            </div>
+            <div class="rail" style="height:10px">
+                <div class="fill" style="width:${aliciaMastery}%; background:var(--accent)"></div>
+            </div>
+        </div>`;
+    }
+    
+    // Real Statistics
+    const totalUserChapters = Object.values(state.u).reduce((sum, sub) => sum + sub.ch, 0);
+    const totalUserHours = Object.values(state.u).reduce((sum, sub) => sum + sub.h, 0);
+    
+    const userOverallEfficiency = totalUserHours > 0 ? (totalUserChapters / totalUserHours).toFixed(2) : "0.00";
+    const aliciaOverallEfficiency = aliciaTotalHours > 0 ? (aliciaTotalChapters / aliciaTotalHours).toFixed(2) : "0.00";
+    
+    html += `<div style="border-top:1px solid var(--border); padding-top:15px; margin-top:20px">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div style="text-align: center; padding: 10px; background: var(--log-bg); border-radius: 8px; border: 1px solid var(--good)">
+                <div style="font-size: 0.65rem; color: var(--muted); margin-bottom: 5px;">YOU: TOTAL</div>
+                <div style="font-size: 1.2rem; font-weight: 900; color: var(--good)">${totalUserChapters.toFixed(1)}</div>
+                <div style="font-size: 0.6rem; color: var(--muted);">Chapters</div>
+            </div>
+            <div style="text-align: center; padding: 10px; background: var(--log-bg); border-radius: 8px; border: 1px solid var(--accent)">
+                <div style="font-size: 0.65rem; color: var(--muted); margin-bottom: 5px;">ALICIA: TOTAL</div>
+                <div style="font-size: 1.2rem; font-weight: 900; color: var(--accent)">${aliciaTotalChapters.toFixed(1)}</div>
+                <div style="font-size: 0.6rem; color: var(--muted);">Chapters</div>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+            <div style="text-align: center; padding: 10px; background: var(--log-bg); border-radius: 8px; border: 1px solid var(--good)">
+                <div style="font-size: 0.65rem; color: var(--muted); margin-bottom: 5px;">YOU: EFFICIENCY</div>
+                <div style="font-size: 1.2rem; font-weight: 900; color: var(--good)">${userOverallEfficiency}</div>
+                <div style="font-size: 0.6rem; color: var(--muted);">CH/HR</div>
+            </div>
+            <div style="text-align: center; padding: 10px; background: var(--log-bg); border-radius: 8px; border: 1px solid var(--accent)">
+                <div style="font-size: 0.65rem; color: var(--muted); margin-bottom: 5px;">ALICIA: EFFICIENCY</div>
+                <div style="font-size: 1.2rem; font-weight: 900; color: var(--accent)">${aliciaOverallEfficiency}</div>
+                <div style="font-size: 0.6rem; color: var(--muted);">CH/HR</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 15px; background: var(--log-bg); border-radius: 10px; border: 1px solid var(--border);">
+            <div style="font-size: 0.7rem; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; font-weight: 900;">BATTLEFIELD ANALYSIS</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border)">
+                <span style="font-size: 0.7rem; color: var(--muted)">Total Chapter Gap</span>
+                <span style="font-size: 1rem; font-weight: 900; color: ${totalUserChapters >= aliciaTotalChapters ? 'var(--good)' : 'var(--bad)'}">
+                    ${totalUserChapters >= aliciaTotalChapters ? '+' : ''}${(totalUserChapters - aliciaTotalChapters).toFixed(1)}
+                </span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border)">
+                <span style="font-size: 0.7rem; color: var(--muted)">Efficiency Advantage</span>
+                <span style="font-size: 1rem; font-weight: 900; color: ${parseFloat(userOverallEfficiency) >= parseFloat(aliciaOverallEfficiency) ? 'var(--good)' : 'var(--bad)'}">
+                    ${(parseFloat(userOverallEfficiency) - parseFloat(aliciaOverallEfficiency)).toFixed(2)} CH/HR
+                </span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.7rem; color: var(--muted)">Time Investment Gap</span>
+                <span style="font-size: 1rem; font-weight: 900; color: ${totalUserHours >= aliciaTotalHours ? 'var(--bad)' : 'var(--good)'}">
+                    ${(totalUserHours - aliciaTotalHours).toFixed(1)} hrs
+                </span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px; font-size: 0.6rem; color: var(--muted); text-align: center; font-style: italic;">
+            Data synchronized in real-time • Last update: ${new Date().toLocaleTimeString()}
+        </div>
+    </div>`;
+    
+    box.innerHTML = html + `</div>`;
+}
+
+/**
+ * ===========================================================================
+ * CHRONICLE ARCHIVE WITH CLASSIC WIN/LOSS TAGS
+ * ===========================================================================
+ */
+function renderYears() {
+    const box = document.getElementById('chronicleBox');
+    const ys = [...new Set(state.logs.map(l => new Date(l.date).getFullYear()))].sort((a,b) => b-a);
+    box.innerHTML = ys.map(y => `<div class="drill-btn" onclick="renderMonths(${y})">YEAR: ${y} <span>VIEW →</span></div>`).join('') || "NO CHRONICLES DETECTED";
+}
+
+function renderMonths(y) {
+    const box = document.getElementById('chronicleBox');
+    const ms = [...new Set(state.logs.filter(l => new Date(l.date).getFullYear() === y).map(l => new Date(l.date).getMonth()))].sort((a,b) => b-a);
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    box.innerHTML = `<button onclick="renderYears()" style="background:var(--border); font-size:0.6rem; padding:8px; border:none; color:white; cursor:pointer; margin-bottom:15px">← RETURN TO YEARS</button>` + 
+        ms.map(m => `<div class="drill-btn" onclick="renderDays(${y}, ${m})">${months[m]} ${y} <span>OPEN →</span></div>`).join('');
+}
+
+function renderDays(y, m) {
+    const box = document.getElementById('chronicleBox');
+    const days = [...new Set(state.logs.filter(l => {
+        const d = new Date(l.date);
+        return d.getFullYear() === y && d.getMonth() === m;
+    }).map(l => getStudyDay(new Date(l.date).getTime())))];
+    box.innerHTML = `<button onclick="renderMonths(${y})" style="background:var(--border); font-size:0.6rem; padding:8px; border:none; color:white; cursor:pointer; margin-bottom:15px">← RETURN TO MONTHS</button>` + 
+        days.map(d => {
+            const res = state.history[d];
+            if (!res) return `<div class="drill-btn" onclick="drillSession('${d}')">${d} <span>INSPECT →</span></div>`;
+            
+            const win = res.win;
+            const tag = win ? `<span class="tag tag-win">WIN</span>` : `<span class="tag tag-loss">LOSS</span>`;
+            return `<div class="drill-btn" onclick="drillSession('${d}')">${d} ${tag} <span>INSPECT →</span></div>`;
+        }).join('');
+}
+
+function drillSession(dayStr) {
+    document.getElementById('drillDate').innerText = dayStr.toUpperCase();
+    const uB = document.getElementById('drillP'), aB = document.getElementById('drillA');
+    uB.innerHTML = ''; aB.innerHTML = '';
+    
+    // Your logs
+    const logs = state.logs.filter(l => getStudyDay(new Date(l.date).getTime()) === dayStr);
+    
+    if(logs.length === 0) {
+        uB.innerHTML = `<div style="color:var(--muted); text-align:center; padding:20px;">No study sessions logged.</div>`;
+    } else {
+        logs.forEach(l => {
+            uB.innerHTML += `
+            <div style="padding:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; flex-direction:column; gap:4px">
+                    <span style="font-weight:900; color:var(--accent); font-size:0.9rem">${l.s}</span>
+                    <span style="color:var(--muted); font-size:0.65rem; font-weight:700">DURATION: ${l.h.toFixed(2)} HRS (${l.tS || '--'} - ${l.tE || '--'})</span>
+                </div>
+                <div style="text-align:right">
+                    <div style="color:var(--good); font-weight:900; font-size:1.1rem">+${l.c.toFixed(2)}</div>
+                    <div style="font-size:0.6rem; color:var(--muted); text-transform:uppercase; font-weight:800">Chapters</div>
+                </div>
+            </div>`;
+        });
+    }
+
+    // Alicia's logs
+    const aLogs = state.aLogs.filter(l => getStudyDay(new Date(l.date).getTime()) === dayStr);
+    
+    if(aLogs.length === 0) {
+        aB.innerHTML = `<div style="color:var(--muted); text-align:center; padding:20px;">No Alicia study sessions detected.</div>`;
+    } else {
+        aLogs.forEach(l => {
+            aB.innerHTML += `
+            <div style="padding:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; flex-direction:column; gap:4px">
+                    <span style="font-weight:900; color:var(--accent); font-size:0.9rem">${l.s}</span>
+                    <span style="color:var(--muted); font-size:0.65rem; font-weight:700">DURATION: ${l.h.toFixed(2)} HRS (${l.start || '--'} - ${l.end || '--'})</span>
+                </div>
+                <div style="text-align:right">
+                    <div style="color:var(--accent); font-weight:900; font-size:1.1rem">+${l.c.toFixed(2)}</div>
+                    <div style="font-size:0.6rem; color:var(--muted); text-transform:uppercase; font-weight:800">Chapters</div>
+                </div>
+            </div>`;
+        });
+    }
+
+    // Also show Alicia's routine schedule
+    let cur = 3.5; 
+    let events = [];
+    state.rt.slp.forEach(s => events.push({ t: 'rest', s: s.s < 3.5 ? s.s+24 : s.s, e: s.e < 3.5 ? s.e+24 : s.e, l: 'SLEEP' }));
+    state.rt.ml.forEach(m => events.push({ t: 'rest', s: m < 3.5 ? m+24 : m, e: m+0.75 < 3.5 ? m+0.75+24 : m+0.75, l: 'MEAL' }));
+    state.rt.bf.forEach(b => events.push({ t: 'rest', s: b.s < 3.5 ? b.s+24 : b.s, e: b.e < 3.5 ? b.e+24 : b.e, l: 'BUFFER' }));
+    events.sort((a,b) => a.s - b.s);
+    
+    let scheduleHTML = `<div style="margin-top:20px; padding-top:15px; border-top:1px solid var(--border);">
+        <div style="font-size:0.7rem; color:var(--muted); margin-bottom:10px; text-transform:uppercase; font-weight:900;">ALICIA'S DAILY SCHEDULE</div>`;
+    
+    events.forEach(e => {
+        if(e.s > cur) {
+            scheduleHTML += `<div style="padding:5px 0; display:flex; justify-content:space-between; align-items:center;">
+                <span>> ${d2t(cur)} - ${d2t(e.s)}</span>
+                <span class="tag tag-study">STUDY PERIOD</span>
+            </div>`;
+        }
+        scheduleHTML += `<div style="padding:5px 0; display:flex; justify-content:space-between; align-items:center;">
+            <span>> ${d2t(e.s)} - ${d2t(e.e)}</span>
+            <span class="tag tag-rest">${e.l}</span>
+        </div>`;
+        cur = e.e;
+    });
+    
+    // Add remaining time if any
+    if(cur < 27.5) { // 27.5 = 3.5 + 24
+        scheduleHTML += `<div style="padding:5px 0; display:flex; justify-content:space-between; align-items:center;">
+            <span>> ${d2t(cur)} - ${d2t(3.5)}</span>
+            <span class="tag tag-study">STUDY PERIOD</span>
+        </div>`;
+    }
+    
+    scheduleHTML += `</div>`;
+    aB.innerHTML += scheduleHTML;
+    
+    // Day summary
+    const dayHistory = state.history[dayStr];
+    if (dayHistory) {
+        const summaryHTML = `<div style="margin-top:20px; padding:15px; background:var(--log-bg); border-radius:10px; border:1px solid ${dayHistory.win ? 'var(--good)' : 'var(--bad)'};">
+            <div style="font-size:0.7rem; color:var(--muted); margin-bottom:10px; text-transform:uppercase; font-weight:900;">DAY RESULT</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.8rem; color:var(--muted)">Result</span>
+                <span class="tag ${dayHistory.win ? 'tag-win' : 'tag-loss'}" style="font-size:0.8rem">
+                    ${dayHistory.win ? 'VICTORY' : 'DEFEAT'}
+                </span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.8rem; color:var(--muted)">Chapter Gap</span>
+                <span style="font-size:1rem; font-weight:900; color:${dayHistory.diff >= 0 ? 'var(--good)' : 'var(--bad)'}">
+                    ${dayHistory.diff >= 0 ? '+' : ''}${dayHistory.diff.toFixed(2)} CH
+                </span>
+            </div>
+        </div>`;
+        aB.innerHTML += summaryHTML;
+    }
+    
+    show('drill');
+}
+
+/**
+ * ===========================================================================
+ * KERNEL SYNC FUNCTIONS
+ * ===========================================================================
+ */
+function expB64() {
+    const hash = btoa(JSON.stringify(state));
+    document.getElementById('syncField').value = hash;
+    navigator.clipboard.writeText(hash);
+    logSys("KERNEL EXPORT: Base64 Sequence copied.");
+}
+
+function impB64() {
+    try {
+        const hashInput = document.getElementById('syncField').value.trim();
+        if(!hashInput) return;
+        state = JSON.parse(atob(hashInput));
+        state.tick = Date.now(); 
+        save(); 
+        setTimeout(() => location.reload(), 500);
+    } catch(e) { alert("HASH INTEGRITY ERROR."); }
+}
+
+function startRivalry() {
+    const sub = document.getElementById('stSub').value;
+    state.rival = { s: sub, g: parseFloat(document.getElementById('stGoal').value) || 10, cur: 0, rate: 1 / (parseFloat(document.getElementById('stPace').value) || 5) };
+    state.engine.spd = parseFloat(document.getElementById('stSpeed').value) || 60;
+    state.engine.start = Date.now();
+    state.engine.uBase = state.u[sub]?.ch || 0;
+    state.engine.lastResetDay = getStudyDay(Date.now());
+    state.tick = Date.now();
+    state.aliciaStats.dailyTotal = 0;
+    state.aliciaStats.activeHours = 0;
+    save(); 
+    show('dash');
+    logSys(`PROTOCOL: Rivalry set for ${sub}.`);
+}
+
+function saveRoutine() {
+    state.rt.slp = parseRange(document.getElementById('rtSleep').value);
+    state.rt.bf = parseRange(document.getElementById('rtPers').value);
+    state.rt.ml = document.getElementById('rtMeal').value.split(',').map(m => t2d(m.trim())).filter(n => !isNaN(n));
+    save();
+    logSys("KERNEL: Routines updated.");
+}
+
+function resetAll() { if(confirm("PURGE DATA?")) { localStorage.clear(); location.reload(); } }
+
+/**
+ * ===========================================================================
+ * INITIALIZATION
+ * ===========================================================================
+ */
+setInterval(update, 1000);
+update();
+logSys("ENGINE: OMEGA-CORE ONLINE.");
+
+// Initialize missing fields
+if (!state.lastDayReport) state.lastDayReport = "";
+if (!state.aliciaStats) {
+    state.aliciaStats = {
+        dailyTotal: 0,
+        activeHours: 0,
+        efficiency: 0
+    };
+}
+if (!state.aLogs) state.aLogs = [];
+if (!state._lastAliciaActive) state._lastAliciaActive = { active: false, start: null, startTime: null };
+
+// Migrate old history to aLogs if needed
+if (state.history && state.aLogs.length === 0) {
+    let migratedCount = 0;
+    for(let day in state.history) {
+        const hist = state.history[day];
+        if (hist.diff !== undefined) {
+            // Estimate Alicia's chapters for that day
+            const aliciaDayChapters = state.rival.g + Math.min(hist.diff, 0);
+            if (aliciaDayChapters > 0) {
+                // Create synthetic study sessions
+                const hoursNeeded = aliciaDayChapters / state.rival.rate;
+                const sessionCount = Math.max(1, Math.ceil(hoursNeeded / 2)); // Assume 2-hour sessions
+                const sessionHours = hoursNeeded / sessionCount;
+                const sessionChapters = aliciaDayChapters / sessionCount;
+                
+                for(let i = 0; i < sessionCount; i++) {
+                    const sessionDate = new Date(Date.parse(day) + (i * sessionHours * 3600000) + (12 * 3600000)); // Start at noon
+                    state.aLogs.push({
+                        s: state.rival.s,
+                        h: sessionHours,
+                        c: sessionChapters,
+                        start: d2t(12 + (i * sessionHours)),
+                        end: d2t(12 + ((i + 1) * sessionHours)),
+                        date: sessionDate.toISOString()
+                    });
+                }
+                migratedCount++;
+            }
+        }
+    }
+    if (migratedCount > 0) {
+        logSys(`Migrated ${migratedCount} days of Alicia history.`);
+        save();
+    }
+}
+</script>
+</body>
+</html>
